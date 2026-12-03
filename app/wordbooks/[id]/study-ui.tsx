@@ -68,9 +68,7 @@ export function Seg<T extends string | number>({
             className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-black leading-4 transition sm:text-sm ${
               active
                 ? "border-blue-600 bg-blue-600 text-white shadow-sm"
-                : option.locked
-                  ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
             {option.label}
@@ -122,9 +120,12 @@ export function Slider({
           max={max}
           step={step}
           value={value}
-          disabled={locked}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="h-8 min-w-0 flex-1 accent-blue-600 disabled:opacity-50"
+          // ロック中も見た目は普通のまま。動かそうとするとPersonalの案内を出す（値は変わらない）。
+          onMouseDown={locked ? (event) => event.preventDefault() : undefined}
+          onTouchStart={locked ? (event) => { event.preventDefault(); onLocked?.("この調整はPersonalプランで使えます。"); } : undefined}
+          onKeyDown={locked ? (event) => { event.preventDefault(); onLocked?.("この調整はPersonalプランで使えます。"); } : undefined}
+          onChange={(event) => { if (!locked) onChange(Number(event.target.value)); }}
+          className="h-8 min-w-0 flex-1 accent-blue-600"
         />
         <span className="w-20 flex-none rounded-full bg-blue-50 px-2 py-1 text-center text-xs font-black text-blue-700">
           {text}
@@ -195,7 +196,7 @@ export function NumberBox({
         onKeyDown={(event) => {
           if (event.key === "Enter") (event.target as HTMLInputElement).blur();
         }}
-        className="min-w-0 flex-1 bg-transparent text-right text-base font-black text-slate-900 outline-none disabled:opacity-50"
+        className="min-w-0 flex-1 bg-transparent text-right text-base font-black text-slate-900 outline-none"
       />
       <span className="text-sm font-black text-slate-500">{unit}</span>
     </label>
@@ -224,7 +225,7 @@ export function Toggle({
       aria-checked={checked}
       onClick={() => (locked ? onLocked(`「${label}」はPersonalプランで使えます。`) : onChange(!checked))}
       className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left ${
-        locked ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-white hover:bg-slate-50"
+        "border-slate-200 bg-white hover:bg-slate-50"
       }`}
     >
       <span className="min-w-0">

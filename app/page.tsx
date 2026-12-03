@@ -22,7 +22,7 @@ import LockedFeatureButton from "@/components/locked-feature-button";
 import AutoRenewText from "@/components/auto-renew-text";
 import { getPricingVariant, trackPricingEvent } from "@/lib/pricing-experiment";
 import { TRIAL_CTA, TRIAL_HEADLINE, TRIAL_TERMS, personalOfferText } from "@/lib/personal-pricing";
-import RegistrationPlanPicker from "@/components/registration-plan-picker";
+import AuthDialogBody from "@/components/auth-dialog-body";
 import { FREE_ACCOUNT_LABEL, FREE_STUDY_DESCRIPTION, registrationIntentForPlan, type SignupPlan, type RegistrationIntent } from "@/lib/registration-plans";
 import { normalizeLocalRedirectPath } from "@/lib/safe-redirect";
 import ResendConfirmButton from "@/components/resend-confirm-button";
@@ -777,13 +777,13 @@ export default function Home() {
       setAuthMode("signup");
       setSignupPlan("personal"); setSignupTeacher(false);
       setPrintAuthIntent("personal");
-      setPrintAuthReason("Personalプランを選択中です。登録またはログイン後、Personalの決済画面へ進みます。");
+      setPrintAuthReason("");
       rememberPostAuthAction("personal");
     } else if (printAuth === "free") {
       setAuthMode("signup");
       setSignupPlan("free"); setSignupTeacher(false);
       setPrintAuthIntent("free");
-      setPrintAuthReason("無料会員は、聞き流し（英語だけ）と四択を全語で使えます。印刷は1ページ50円の都度課金です。");
+      setPrintAuthReason("");
       clearPostAuthAction();
       try {
         window.localStorage.removeItem("vpp-signup-intent");
@@ -2099,11 +2099,10 @@ export default function Home() {
       // The selection remains usable when persistent storage is unavailable.
     }
     if (next === "personal") rememberPostAuthAction("personal");
-    setPrintAuthReason(next === "personal"
-      ? "Personalを選択中です。アカウント登録後、Stripeの決済画面で料金と更新条件を確認して申し込みます。"
-      : printAuthIntent === "purchase"
-        ? "無料会員として登録し、今回の印刷分だけ決済します。月額料金はかかりません。"
-        : FREE_STUDY_DESCRIPTION);
+    // プランの内容は登録画面のプラン選びに出るので、同じ説明は重ねない（今回だけ印刷の案内だけ残す）。
+    setPrintAuthReason(next !== "personal" && printAuthIntent === "purchase"
+      ? "無料会員として登録し、今回の印刷分だけ決済します。月額料金はかかりません。"
+      : "");
   }
 
   // 支払いゲート「②Personal」: Personalの決済（料金はアカウントの料金案どおり）へ。
@@ -2113,7 +2112,7 @@ export default function Home() {
       setSignupPlan("personal"); setSignupTeacher(false);
       setAuthMode("signup");
       setPrintAuthIntent("personal");
-      setPrintAuthReason("Personalプランを選択中です。登録またはログイン後、Personalの決済画面へ進みます。");
+      setPrintAuthReason("");
       rememberPostAuthAction("personal");
       try {
         window.localStorage.setItem("vpp-signup-intent", "personal");
@@ -2728,36 +2727,37 @@ export default function Home() {
         </div>
 
         {(!user || accessPlan === "free") && !trialModalOpen && !upsellBarDismissed && (
-          <div className="mt-4 rounded-3xl border-2 border-blue-500 bg-gradient-to-r from-blue-50 to-white p-4 shadow-sm sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="relative mt-3 rounded-2xl border-2 border-blue-500 bg-gradient-to-r from-blue-50 to-white p-3 shadow-sm sm:mt-4 sm:rounded-3xl sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-black text-rose-500">
+                <p className="text-[11px] font-black text-rose-500 sm:text-xs">
                   {trialOffer === "first" ? "初回限定" : "Personalで印刷回数を気にせず使う"}
                 </p>
-                <h3 className="mt-1 text-lg font-black text-slate-950 sm:text-2xl">
+                <h3 className="mt-0.5 pr-7 text-base font-black text-slate-950 sm:mt-1 sm:pr-0 sm:text-2xl">
                   {trialOffer === "first" ? <><span className="text-blue-600">{TRIAL_HEADLINE}</span>でPersonalを試せます</> : `Personalは${offerText.price}`}
                 </h3>
-                <p className="mt-1 text-xs font-bold leading-6 text-slate-600 sm:text-sm">
+                <p className="mt-1 hidden text-xs font-bold leading-6 text-slate-600 sm:block sm:text-sm">
                   印刷回数無制限・透かしなし（1回20ページまで）。聞き流しの英語→日本語、速さ・回数の調整も全部使えます。
                 </p>
-                <p className="mt-0.5 text-[11px] font-bold leading-5 text-slate-500">
+                <p className="mt-0.5 text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px] sm:leading-5">
                   {trialOffer === "first" ? TRIAL_TERMS : offerText.summary}
                 </p>
               </div>
-              <div className="flex flex-none gap-2">
+              <div className="flex w-full flex-none gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => (user ? startCheckout("personal") : openTrialSignup())}
-                  className="rounded-2xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700"
+                  className="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 sm:flex-none sm:rounded-2xl sm:px-5 sm:py-3"
                 >
                   {offerText?.cta ?? "Personalを始める"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setUpsellBarDismissed(true)}
-                  className="rounded-2xl border bg-white px-4 py-3 text-sm font-bold text-slate-500 hover:bg-slate-50"
+                  aria-label="閉じる"
+                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-base font-black text-slate-400 hover:bg-slate-100 sm:static sm:h-auto sm:w-auto sm:rounded-2xl sm:border sm:bg-white sm:px-4 sm:py-3 sm:text-sm sm:font-bold sm:text-slate-500"
                 >
-                  閉じる
+                  <span className="sm:hidden">×</span><span className="hidden sm:inline">閉じる</span>
                 </button>
               </div>
             </div>
@@ -2811,116 +2811,30 @@ export default function Home() {
               </span>
             </summary>
             <div className="fixed inset-0 z-[80] bg-black/50" onClick={() => setAuthPanelOpen(false)} aria-hidden />
-            <div role="dialog" aria-modal="true" aria-label="会員登録・ログイン" className="fixed inset-x-3 top-[max(1rem,env(safe-area-inset-top))] z-[81] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border bg-white p-5 shadow-2xl sm:inset-x-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2 sm:top-16">
+            <div role="dialog" aria-modal="true" aria-label="会員登録・ログイン" className="fixed inset-x-0 bottom-0 z-[81] max-h-[92dvh] overflow-y-auto rounded-t-3xl border bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-12 sm:max-h-[calc(100dvh-6rem)] sm:w-[28rem] sm:-translate-x-1/2 sm:rounded-3xl sm:p-6">
             <button type="button" onClick={() => setAuthPanelOpen(false)} aria-label="閉じる" className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border bg-white text-lg font-black text-slate-500">×</button>
-            <p className="text-xs font-black text-blue-700">会員登録</p>
-            <h3 className="mt-1 text-2xl font-black text-slate-950">{trialOffer === "first" ? <>Personalを<span className="text-blue-600">{TRIAL_HEADLINE}</span>で試す</> : "作成したプリントを続ける"}</h3>
-            <p className="mt-2 text-sm font-bold leading-6 text-slate-600">
-              印刷・聞き流し・単語チェックを全設定で使えます。プランはあとから変えられます。
-            </p>
-            <p className="mt-2 text-xs text-slate-400">
-              新規登録後は確認メールが届きます。メール内のリンクを開くと、このサイトに戻って認証が完了します。
-            </p>
-
-            <div className="mt-4 flex gap-2">
-              <button
-                onClick={() => setAuthMode("login")}
-                className={`rounded-xl px-4 py-2 text-sm font-bold ${
-                  authMode === "login" ? "bg-blue-600 text-white" : "bg-slate-100"
-                }`}
-              >
-                ログイン
-              </button>
-              <button
-                onClick={() => setAuthMode("signup")}
-                className={`rounded-xl px-4 py-2 text-sm font-bold ${
-                  authMode === "signup" ? "bg-blue-600 text-white" : "bg-slate-100"
-                }`}
-              >
-                新規登録
-              </button>
-            </div>
-
-            {authMode === "signup" ? <RegistrationPlanPicker value={signupPlan} onChange={selectSignupPlan} introEligible={trialOffer === "first"} disabled={authSubmitting} teacherSelected={signupTeacher} /> : null}
-
-            <div className="mt-4 grid gap-2">
-              <button
-                type="button"
-                onClick={() => handleOAuthSignIn("google")}
-                disabled={!supabase || authSubmitting}
-                className="flex h-12 items-center justify-center gap-3 rounded-md border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-400"
-              >
-                <span className="text-lg font-black">
-                  <span className="text-blue-600">G</span><span className="text-red-500">o</span><span className="text-yellow-500">o</span><span className="text-blue-600">g</span><span className="text-emerald-600">l</span><span className="text-red-500">e</span>
-                </span>
-                <span>Googleで続ける</span>
-              </button>
-              {isLineLoginEnabled() && (
-                <button
-                  type="button"
-                  onClick={() => handleOAuthSignIn("line")}
-                  disabled={!supabase || authSubmitting}
-                  className="flex h-12 items-center justify-center gap-3 rounded-md bg-[#06c755] px-4 text-sm font-bold text-white shadow-sm hover:bg-[#05b64d] disabled:bg-slate-300"
-                >
-                  <span className="rounded bg-white px-1.5 py-0.5 text-xs font-black text-[#06c755]">LINE</span>
-                  <span>LINEで続ける</span>
-                </button>
-              )}
-            </div>
-
-            <div className="mt-4 flex items-center gap-3 text-xs font-bold text-slate-400">
-              <span className="h-px flex-1 bg-slate-200" />
-              <span>またはメールアドレスで続ける</span>
-              <span className="h-px flex-1 bg-slate-200" />
-            </div>
-
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <input
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="メールアドレス"
-                className="rounded-xl border px-3 py-2"
-                disabled={!supabase || authSubmitting}
-              />
-              <div className="flex gap-2">
-                <input
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder={authMode === "signup" ? "パスワード（6文字以上）" : "パスワード"}
-                  type={showAuthPassword ? "text" : "password"}
-                  className="flex-1 rounded-xl border px-3 py-2"
-                  disabled={!supabase || authSubmitting}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowAuthPassword((value) => !value)}
-                  className="rounded-xl border px-3 py-2 text-slate-700 hover:bg-slate-50"
-                  disabled={!supabase}
-                  aria-label={showAuthPassword ? "パスワードを隠す" : "パスワードを表示"}
-                >
-                  {showAuthPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-              {authMode === "signup" && (
-                <input
-                  value={passwordConfirm}
-                  onChange={(event) => setPasswordConfirm(event.target.value)}
-                  placeholder="パスワード（確認のためもう一度）"
-                  type={showAuthPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  className="rounded-xl border px-3 py-2 md:col-start-2"
-                  disabled={!supabase || authSubmitting}
-                />
-              )}
-            </div>
-
-            <button
-              onClick={handleAuth}
-              className="mt-4 rounded-2xl bg-blue-600 px-5 py-3 font-black text-white hover:bg-blue-700 disabled:bg-slate-300"
-              disabled={!supabase || authSubmitting}
-            >
-              {authSubmitting ? "処理中..." : authMode === "login" ? "ログインする" : "新規登録する"}
-            </button>
+            <AuthDialogBody
+              mode={authMode}
+              onModeChange={setAuthMode}
+              signupPlan={signupPlan}
+              teacherSelected={signupTeacher}
+              introEligible={trialOffer === "first"}
+              onSelectPlan={selectSignupPlan}
+              email={email}
+              onEmailChange={setEmail}
+              password={password}
+              onPasswordChange={setPassword}
+              passwordConfirm={passwordConfirm}
+              onPasswordConfirmChange={setPasswordConfirm}
+              showPassword={showAuthPassword}
+              onToggleShowPassword={() => setShowAuthPassword((value) => !value)}
+              ready={Boolean(supabase)}
+              submitting={authSubmitting}
+              onSubmit={handleAuth}
+              onOAuth={handleOAuthSignIn}
+              lineEnabled={isLineLoginEnabled()}
+              reason={printAuthReason || undefined}
+            />
 
             {message && (
               <p
@@ -3974,131 +3888,41 @@ export default function Home() {
 
       {printAuthIntent && !user && (
         <div
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[75] flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={closePrintAuthModal}
         >
           <div
-            className="max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+            className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
-            <p className="text-center text-xs font-black text-blue-700">
-              Vocab Print Pro アカウント
-            </p>
-            <h3 className="mt-1 text-center text-xl font-black leading-tight text-slate-950">
-              {authMode === "signup" ? "アカウントを作成（無料）" : "ログインして続ける"}
-            </h3>
-            <p className="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-xs font-bold leading-5 text-blue-800">
-              <AutoRenewText text={printAuthReason || "登録だけでは料金はかかりません。印刷は有料です。"} />
-              {authMode === "signup" && " 登録後、印刷する前に料金と条件を確認できます。"}
-            </p>
+            <button type="button" onClick={closePrintAuthModal} aria-label="閉じる" className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border bg-white text-lg font-black text-slate-500">×</button>
+            <AuthDialogBody
+              mode={authMode}
+              onModeChange={setAuthMode}
+              signupPlan={signupPlan}
+              teacherSelected={signupTeacher}
+              introEligible={trialOffer === "first"}
+              onSelectPlan={selectSignupPlan}
+              email={email}
+              onEmailChange={setEmail}
+              password={password}
+              onPasswordChange={setPassword}
+              passwordConfirm={passwordConfirm}
+              onPasswordConfirmChange={setPasswordConfirm}
+              showPassword={showAuthPassword}
+              onToggleShowPassword={() => setShowAuthPassword((value) => !value)}
+              ready={Boolean(supabase)}
+              submitting={authSubmitting}
+              onSubmit={handleAuth}
+              onOAuth={handleOAuthSignIn}
+              lineEnabled={isLineLoginEnabled()}
+              reason={printAuthReason || undefined}
+            />
             {message && messageTone !== "info" ? <p role="alert" className={`mt-3 rounded-lg p-3 text-sm font-bold ${messageTone === "error" ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"}`}>{message}</p> : null}
             {confirmSent && messageTone === "success" ? <ResendConfirmButton supabase={supabase} email={confirmSent.email} redirectTo={confirmSent.redirectTo} /> : null}
-
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setAuthMode("signup")}
-                className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold ${authMode === "signup" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"}`}
-              >
-                新規登録
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuthMode("login")}
-                className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold ${authMode === "login" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"}`}
-              >
-                ログイン
-              </button>
-            </div>
-
-            {authMode === "signup" ? <RegistrationPlanPicker value={signupPlan} onChange={selectSignupPlan} introEligible={trialOffer === "first"} disabled={authSubmitting} teacherSelected={signupTeacher} /> : null}
-
-            <div className="mt-4 grid gap-2">
-              <button
-                type="button"
-                onClick={() => handleOAuthSignIn("google")}
-                disabled={!supabase || authSubmitting}
-                className="flex h-11 items-center justify-center gap-3 rounded-md border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-400"
-              >
-                <span className="text-lg font-black">
-                  <span className="text-blue-600">G</span><span className="text-red-500">o</span><span className="text-yellow-500">o</span><span className="text-blue-600">g</span><span className="text-emerald-600">l</span><span className="text-red-500">e</span>
-                </span>
-                <span>Googleで続ける</span>
-              </button>
-              {isLineLoginEnabled() && (
-                <button
-                  type="button"
-                  onClick={() => handleOAuthSignIn("line")}
-                  disabled={!supabase || authSubmitting}
-                  className="flex h-11 items-center justify-center gap-3 rounded-md bg-[#06c755] px-4 text-sm font-bold text-white shadow-sm hover:bg-[#05b64d] disabled:bg-slate-300"
-                >
-                  <span className="rounded bg-white px-1.5 py-0.5 text-xs font-black text-[#06c755]">LINE</span>
-                  <span>LINEで続ける</span>
-                </button>
-              )}
-            </div>
-
-            <div className="mt-4 flex items-center gap-3 text-xs font-bold text-slate-400">
-              <span className="h-px flex-1 bg-slate-200" />
-              <span>またはメールアドレスで続ける</span>
-              <span className="h-px flex-1 bg-slate-200" />
-            </div>
-
-            <div className="mt-4 space-y-3">
-              <input
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                type="email"
-                placeholder="メールアドレス"
-                className="w-full rounded-xl border px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-              <div className="relative">
-                <input
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  type={showAuthPassword ? "text" : "password"}
-                  placeholder={authMode === "signup" ? "パスワード（6文字以上）" : "パスワード"}
-                  className="w-full rounded-xl border px-3 py-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowAuthPassword((value) => !value)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-                  aria-label={showAuthPassword ? "パスワードを隠す" : "パスワードを表示"}
-                >
-                  {showAuthPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              {authMode === "signup" && (
-                <input
-                  value={passwordConfirm}
-                  onChange={(event) => setPasswordConfirm(event.target.value)}
-                  type={showAuthPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="パスワード（確認のためもう一度）"
-                  className="w-full rounded-xl border px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-              )}
-              <button
-                type="button"
-                onClick={handleAuth}
-                disabled={!supabase || authSubmitting}
-                className="w-full rounded-2xl bg-blue-600 px-4 py-3.5 text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 disabled:bg-slate-300 disabled:shadow-none"
-              >
-                {authSubmitting
-                  ? "処理中..."
-                  : authMode === "login"
-                  ? "ログインして続ける"
-                  : "アカウントを作成する"}
-              </button>
-              <button
-                type="button"
-                onClick={closePrintAuthModal}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-50"
-              >
-                戻る
-              </button>
-            </div>
+            <button type="button" onClick={closePrintAuthModal} className="mt-2 w-full py-2 text-xs font-bold text-slate-400 underline">
+              閉じる
+            </button>
           </div>
         </div>
       )}

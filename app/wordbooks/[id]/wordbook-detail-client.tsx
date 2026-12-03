@@ -1971,24 +1971,24 @@ export default function WordbookDetailPage({
 
       {(activeTab === "quiz" || activeTab === "listen") && !isLoggedIn && (
         <section className="mt-3">
-          <div className="sticky top-2 z-20 rounded-2xl border border-blue-200 bg-white/95 p-4 text-center shadow-lg backdrop-blur">
-            <p className="text-sm font-black text-slate-950">
+          <div className="rounded-2xl border border-blue-200 bg-white/95 p-3 text-center shadow-lg backdrop-blur sm:sticky sm:top-2 sm:z-20 sm:p-4">
+            <p className="text-xs font-black text-slate-950 sm:text-sm">
               🔒 「{activeTab === "quiz" ? "単語チェック" : "聞き流し"}」は会員登録で使えます（下は画面の見本です）
             </p>
-            <p className="mt-1 text-xs font-bold text-slate-500">Personalなら英語→日本語・速さ・回数など全設定を使えます。</p>
+            <p className="mt-1 hidden text-xs font-bold text-slate-500 sm:block">Personalなら英語→日本語・速さ・回数など全設定を使えます。</p>
             <button
               type="button"
               onClick={introEligible ? handlePersonalFromGate : () => {
                 const next = window.location.pathname + `?tab=${activeTab}`;
                 window.location.href = `/?print_auth=free&next=${encodeURIComponent(next)}`;
               }}
-              className="mt-3 min-h-12 rounded-2xl bg-blue-600 px-6 py-3 text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700"
+              className="mt-2 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 sm:mt-3 sm:w-auto sm:min-h-12 sm:rounded-2xl sm:px-6 sm:py-3 sm:text-base"
             >
               {introEligible ? TRIAL_CTA : "会員登録 / ログイン"}
             </button>
             {introEligible ? (
               <>
-                <p className="mt-1.5 text-[11px] font-bold text-slate-500">{TRIAL_TERMS}</p>
+                <p className="mt-1 text-[10px] font-bold leading-4 text-slate-500 sm:mt-1.5 sm:text-[11px]">{TRIAL_TERMS}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -2003,7 +2003,7 @@ export default function WordbookDetailPage({
             ) : null}
           </div>
           <div
-            className="mt-3 cursor-pointer select-none opacity-80"
+            className="mt-3 cursor-pointer select-none"
             onClick={() => guideToRegister(activeTab === "listen" ? "聞き流しを再生するには会員登録が必要です。" : "単語チェックを始めるには会員登録が必要です。")}
           >
           <div aria-hidden inert>

@@ -456,7 +456,7 @@ export default function ListenPanel({
           <p className="px-1 text-xs font-black text-slate-500">かんたん設定</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {PRESETS.map((preset) => (
-              <button key={preset.id} type="button" onClick={() => applyPreset(preset)} className={`rounded-xl border px-3 py-2 text-left ${preset.locked && !isPaid ? "border-amber-200 bg-amber-50" : "bg-white hover:bg-slate-50"}`}>
+              <button key={preset.id} type="button" onClick={() => applyPreset(preset)} className={`rounded-xl border px-3 py-2 text-left bg-white hover:bg-slate-50`}>
                 <span className="block text-sm font-black text-slate-900">
                   {preset.label}
                   {preset.locked && !isPaid ? " 🔒" : ""}
