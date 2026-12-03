@@ -18,7 +18,7 @@ import { applyAnswer, dueWords, loadProgress, saveProgress, summarize, wordKey, 
 import ListenPanel from "./listen-panel";
 import PrintGateModal from "../../print-gate-modal";
 import { getPricingVariant, trackPricingEvent } from "@/lib/pricing-experiment";
-import { personalOfferText } from "@/lib/personal-pricing";
+import { TRIAL_CTA, TRIAL_HEADLINE, TRIAL_TERMS, personalOfferText } from "@/lib/personal-pricing";
 import { downloadWordbookCsv, OWN_WORDBOOK_ONLY_MESSAGE } from "@/lib/teacher-csv";
 
 type Plan = "free" | "personal" | "teacher";
@@ -1098,7 +1098,7 @@ export default function WordbookDetailPage({
 
   function toggleMarked(word: Pick<Word, "no" | "english">) {
     if (!isLoggedIn) {
-      guideToRegister("復習マークの保存には無料会員登録が必要です。");
+      guideToRegister("復習マークの保存には会員登録が必要です。");
       return;
     }
     const key = `${word.no}-${word.english}`;
@@ -1256,7 +1256,7 @@ export default function WordbookDetailPage({
             >
               <span className="block break-words text-[10px] font-black leading-tight sm:text-sm">{tab.label}{tabLocked ? " 🔒" : ""}</span>
               <span className={`hidden text-[11px] font-bold sm:block ${activeTab === tab.key ? "text-blue-100" : tabLocked ? "text-amber-600" : "text-slate-400"}`}>
-                {tabLocked ? "無料登録で解放" : tab.hint}
+                {tabLocked ? "登録で解放" : tab.hint}
               </span>
             </button>
             );
@@ -1301,7 +1301,7 @@ export default function WordbookDetailPage({
               value={rangeStart}
               readOnly={numbersLocked}
               onChange={(event) => { if (!numbersLocked) setRangeStart(event.target.value); }}
-              onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。"); } : undefined}
+              onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。"); } : undefined}
               type="number"
               className={`mt-1 w-full rounded-xl border px-2 py-2 text-xs sm:px-3 sm:py-3 sm:text-sm ${numbersLocked ? "cursor-pointer border-amber-200 bg-amber-50 text-slate-400" : ""}`}
             />
@@ -1314,7 +1314,7 @@ export default function WordbookDetailPage({
               value={rangeEnd}
               readOnly={numbersLocked}
               onChange={(event) => { if (!numbersLocked) setRangeEnd(event.target.value); }}
-              onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。"); } : undefined}
+              onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。"); } : undefined}
               type="number"
               className={`mt-1 w-full rounded-xl border px-2 py-2 text-xs sm:px-3 sm:py-3 sm:text-sm ${numbersLocked ? "cursor-pointer border-amber-200 bg-amber-50 text-slate-400" : ""}`}
             />
@@ -1323,7 +1323,7 @@ export default function WordbookDetailPage({
         {numbersLocked ? (
           <button
             type="button"
-            onClick={() => guideToRegister("無料会員登録をすると、問題・解答プリントなど色々なテスト形式や、自由な範囲・問題数で作れます。")}
+            onClick={() => guideToRegister("会員登録をすると、問題・解答プリントなど色々なテスト形式や、自由な範囲・問題数で作れます。")}
             className="mt-3 flex w-full items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-xs font-bold text-amber-800"
           >
             🔒 印刷には会員登録が必要です。登録すると問題／解答など色々な形式と、自由な番号で作れます。
@@ -1415,7 +1415,7 @@ export default function WordbookDetailPage({
                   value={rangeStart}
                   readOnly={numbersLocked}
                   onChange={(event) => { if (!numbersLocked) setRangeStart(event.target.value); }}
-                  onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。"); } : undefined}
+                  onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。"); } : undefined}
                   type="number"
                   className={`mt-1 w-full rounded-xl border px-3 py-2 text-sm ${numbersLocked ? "cursor-pointer border-amber-200 bg-amber-50 text-slate-400" : ""}`}
                 />
@@ -1426,7 +1426,7 @@ export default function WordbookDetailPage({
                   value={rangeEnd}
                   readOnly={numbersLocked}
                   onChange={(event) => { if (!numbersLocked) setRangeEnd(event.target.value); }}
-                  onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。"); } : undefined}
+                  onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。"); } : undefined}
                   type="number"
                   className={`mt-1 w-full rounded-xl border px-3 py-2 text-sm ${numbersLocked ? "cursor-pointer border-amber-200 bg-amber-50 text-slate-400" : ""}`}
                 />
@@ -1439,7 +1439,7 @@ export default function WordbookDetailPage({
                   value={count}
                   readOnly={numbersLocked}
                   onChange={(event) => { if (!numbersLocked) setCount(Math.max(1, Number(event.target.value) || 1)); }}
-                  onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。"); } : undefined}
+                  onMouseDown={numbersLocked ? (event) => { event.preventDefault(); guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。"); } : undefined}
                   className={`mt-1 w-full rounded-xl border px-3 py-2 text-sm ${numbersLocked ? "cursor-pointer border-amber-200 bg-amber-50 text-slate-400" : ""}`}
                 />
               </label>
@@ -1973,21 +1973,40 @@ export default function WordbookDetailPage({
         <section className="mt-3">
           <div className="sticky top-2 z-20 rounded-2xl border border-blue-200 bg-white/95 p-4 text-center shadow-lg backdrop-blur">
             <p className="text-sm font-black text-slate-950">
-              🔒 「{activeTab === "quiz" ? "単語チェック" : "聞き流し"}」は無料会員登録で使えます（下は画面の見本です）
+              🔒 「{activeTab === "quiz" ? "単語チェック" : "聞き流し"}」は会員登録で使えます（下は画面の見本です）
             </p>
-            <p className="mt-1 text-xs font-bold text-slate-500">登録は無料。★の復習マークや設定も保存されます。全設定の解放はPersonalです。</p>
+            <p className="mt-1 text-xs font-bold text-slate-500">Personalなら英語→日本語・速さ・回数など全設定を使えます。</p>
             <button
               type="button"
-              onClick={() => {
+              onClick={introEligible ? handlePersonalFromGate : () => {
                 const next = window.location.pathname + `?tab=${activeTab}`;
                 window.location.href = `/?print_auth=free&next=${encodeURIComponent(next)}`;
               }}
               className="mt-3 min-h-12 rounded-2xl bg-blue-600 px-6 py-3 text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700"
             >
-              無料で会員登録 / ログイン
+              {introEligible ? TRIAL_CTA : "会員登録 / ログイン"}
             </button>
+            {introEligible ? (
+              <>
+                <p className="mt-1.5 text-[11px] font-bold text-slate-500">{TRIAL_TERMS}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = window.location.pathname + `?tab=${activeTab}`;
+                    window.location.href = `/?print_auth=free&next=${encodeURIComponent(next)}`;
+                  }}
+                  className="mt-1 py-1 text-xs font-black text-slate-500 underline"
+                >
+                  無料会員として登録 / ログイン
+                </button>
+              </>
+            ) : null}
           </div>
-          <div className="pointer-events-none mt-3 select-none opacity-80" aria-hidden inert>
+          <div
+            className="mt-3 cursor-pointer select-none opacity-80"
+            onClick={() => guideToRegister(activeTab === "listen" ? "聞き流しを再生するには会員登録が必要です。" : "単語チェックを始めるには会員登録が必要です。")}
+          >
+          <div aria-hidden inert>
             {activeTab === "listen" ? (
               <ListenPanel words={visibleWords.slice(0, 20)} isPaid={false} markedKeys={markedKeys} onToggleMark={() => {}} onLocked={() => {}} preview />
             ) : (
@@ -1999,6 +2018,7 @@ export default function WordbookDetailPage({
                 />
               </div>
             )}
+          </div>
           </div>
         </section>
       )}
@@ -2013,7 +2033,7 @@ export default function WordbookDetailPage({
         />
       ) : (
         <section className="mt-3 rounded-2xl border bg-white p-4">
-          <button type="button" onClick={() => guideToRegister("記憶度を見るには無料会員登録が必要です。")} className="text-sm font-bold text-blue-700">ログインして記憶度を見る</button>
+          <button type="button" onClick={() => guideToRegister("記憶度を見るには会員登録が必要です。")} className="text-sm font-bold text-blue-700">ログインして記憶度を見る</button>
         </section>
       ))}
 
@@ -2090,14 +2110,16 @@ export default function WordbookDetailPage({
             <p className="text-xs font-black text-amber-600">Personalで解放</p>
             <h3 className="mt-1 text-lg font-black leading-snug text-slate-950">{upgradePrompt}</h3>
             <ul className="mt-3 space-y-1 text-xs font-bold text-slate-600">
-              <li>・聞き流し：表示の出し分け・画面なし・ランダム/ループ・回数と間隔の調整</li>
+              <li>・聞き流し：英語→日本語・日本語→英語、速さ・回数・間隔の調整、画面なし・ランダム/ループ</li>
               <li>・単語チェック：日→英/ミックス・制限時間・★だけ出題・自動発音</li>
               <li>・印刷回数は無制限（1回20ページまで）</li>
             </ul>
             <div className="mt-5 space-y-2">
-              <Link href="/pricing" className="block w-full rounded-2xl bg-blue-600 px-4 py-3.5 text-center text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700">
-                Personalの内容を見る
-              </Link>
+              <button type="button" onClick={() => { setUpgradePrompt(null); handlePersonalFromGate(); }} className="block w-full rounded-2xl bg-blue-600 px-4 py-3.5 text-center text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700">
+                {offerText.cta}
+              </button>
+              <p className="text-center text-[11px] font-bold leading-5 text-slate-500">{introEligible ? TRIAL_TERMS : offerText.after}</p>
+              <Link href="/pricing" className="block py-1 text-center text-xs font-black text-blue-700 underline">Personalの内容を詳しく見る</Link>
               <button type="button" onClick={() => setUpgradePrompt(null)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-50">
                 今は無料のまま使う
               </button>
@@ -2118,18 +2140,34 @@ export default function WordbookDetailPage({
             <p className="text-xs font-black text-blue-700">会員登録が必要です</p>
             <h3 className="mt-1 text-lg font-black leading-snug text-slate-950">{registerPrompt}</h3>
             <p className="mt-3 text-xs font-bold text-slate-500">
-              聞き流し・四択は無料会員登録で全語を学習できます。登録時にPersonalか無料会員（印刷は都度課金）を選べます。支払いが必要な場合は、決済前に料金と更新条件を確認できます。
+              {introEligible
+                ? `おすすめは、Personalの${TRIAL_HEADLINE}体験です。印刷・聞き流し・単語チェックを全設定で使えます。決済前に料金と更新条件を確認できます。`
+                : "登録時にPersonalか無料会員（印刷は都度課金）を選べます。支払いが必要な場合は、決済前に料金と更新条件を確認できます。"}
             </p>
             <div className="mt-5 space-y-2">
+              {introEligible ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => { setRegisterPrompt(null); handlePersonalFromGate(); }}
+                    className="w-full rounded-2xl bg-blue-600 px-4 py-3.5 text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700"
+                  >
+                    {TRIAL_CTA}
+                  </button>
+                  <p className="text-center text-[11px] font-bold leading-5 text-slate-500">{TRIAL_TERMS}</p>
+                </>
+              ) : null}
               <button
                 type="button"
                 onClick={() => {
                   const next = window.location.pathname + window.location.search;
                   window.location.href = `/?print_auth=free&next=${encodeURIComponent(next)}`;
                 }}
-                className="w-full rounded-2xl bg-blue-600 px-4 py-3.5 text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700"
+                className={introEligible
+                  ? "w-full py-1 text-xs font-black text-slate-500 underline"
+                  : "w-full rounded-2xl bg-blue-600 px-4 py-3.5 text-base font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700"}
               >
-                無料で会員登録して続ける
+                {introEligible ? "無料会員として登録して続ける" : "会員登録して続ける"}
               </button>
               <button
                 type="button"

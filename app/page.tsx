@@ -21,7 +21,7 @@ import HomePlanSection from "@/components/home-plan-section";
 import LockedFeatureButton from "@/components/locked-feature-button";
 import AutoRenewText from "@/components/auto-renew-text";
 import { getPricingVariant, trackPricingEvent } from "@/lib/pricing-experiment";
-import { personalOfferText } from "@/lib/personal-pricing";
+import { TRIAL_CTA, TRIAL_HEADLINE, TRIAL_TERMS, personalOfferText } from "@/lib/personal-pricing";
 import RegistrationPlanPicker from "@/components/registration-plan-picker";
 import { FREE_ACCOUNT_LABEL, FREE_STUDY_DESCRIPTION, registrationIntentForPlan, type SignupPlan, type RegistrationIntent } from "@/lib/registration-plans";
 import { normalizeLocalRedirectPath } from "@/lib/safe-redirect";
@@ -531,7 +531,8 @@ export default function Home() {
   const [type, setType] = useState<PdfType>("list");
   const [direction, setDirection] = useState<Direction>("en-ja");
   const [redSheet, setRedSheet] = useState(false);
-  const [signupPlan, setSignupPlan] = useState<SignupPlan>("free");
+  // 新規登録は「Personalを7日間無料で試す」を最初から選んだ状態にする（無料会員はリンクで選べる）。
+  const [signupPlan, setSignupPlan] = useState<SignupPlan>("personal");
   // 料金ページなどでTeacherの申し込みを押して登録画面に来たときだけtrue（登録画面に「選択中: Teacher」を出す）
   const [signupTeacher, setSignupTeacher] = useState(false);
   // Personalを選んで登録した人に、ログイン後トライアル開始を促すためのフラグ
@@ -782,7 +783,7 @@ export default function Home() {
       setAuthMode("signup");
       setSignupPlan("free"); setSignupTeacher(false);
       setPrintAuthIntent("free");
-      setPrintAuthReason("聞き流し・四択は無料会員登録で全語を学習できます。印刷は1ページ50円の都度課金です。");
+      setPrintAuthReason("無料会員は、聞き流し（英語だけ）と四択を全語で使えます。印刷は1ページ50円の都度課金です。");
       clearPostAuthAction();
       try {
         window.localStorage.removeItem("vpp-signup-intent");
@@ -794,7 +795,7 @@ export default function Home() {
       setAuthMode("signup");
       setSignupPlan("free"); setSignupTeacher(false);
       setPrintAuthIntent("purchase");
-      setPrintAuthReason("今回だけ印刷するには、先に無料会員登録が必要です。登録後、そのまま1回分の決済へ進みます。");
+      setPrintAuthReason("今回だけ印刷するには、先に会員登録が必要です。登録後、そのまま1回分の決済へ進みます。");
     }
     const checkoutPlan = params.get("checkout_plan");
     if (checkoutPlan === "teacher") {
@@ -1616,7 +1617,7 @@ export default function Home() {
           setMessage(
             signupPlan === "personal"
               ? "登録が完了しました。続けてPersonalの決済へ進んでください。"
-              : "無料会員登録が完了しました。聞き流し・四択は全語を無料で学習できます。印刷は1ページ50円の都度課金です。"
+              : "無料会員登録が完了しました。聞き流し（英語だけ）・四択を無料で使えます。印刷は1ページ50円の都度課金です。"
           );
           if (signupPlan === "free" && printAuthIntent === "free") {
             setPrintAuthIntent(null);
@@ -1820,7 +1821,7 @@ export default function Home() {
       setSignupPlan("free"); setSignupTeacher(false);
       setAuthMode("signup");
       setPrintAuthIntent("free");
-      setPrintAuthReason("印刷を続けるには無料のアカウント登録が必要です。");
+      setPrintAuthReason("印刷を続けるには会員登録が必要です。");
       return;
     }
     if (!token) {
@@ -2071,6 +2072,13 @@ export default function Home() {
     } catch {
       // 保存済み意図を消せなくても、画面操作は続けられる
     }
+  }
+
+  // 未登録の人を「Personal 7日間無料」を選んだ登録画面へ案内する。
+  function openTrialSignup() {
+    setAuthMode("signup");
+    selectSignupPlan("personal");
+    setAuthPanelOpen(true);
   }
 
   function selectSignupPlan(next: SignupPlan) {
@@ -2531,10 +2539,11 @@ export default function Home() {
 
   function guideToRegister(reason: string) {
     if (user) return;
-    selectSignupPlan("free");
+    // 登録が必要な操作でも、まずはPersonalの無料体験を案内する（無料会員はリンクで選べる）。
+    selectSignupPlan(trialOffer === "first" ? "personal" : "free");
     setAuthMode("signup");
-    setPrintAuthIntent("free");
-    setPrintAuthReason(`${reason} 無料会員登録すると、すぐに使えます。`);
+    setPrintAuthIntent(trialOffer === "first" ? "personal" : "free");
+    setPrintAuthReason(trialOffer === "first" ? `${reason} 今なら${TRIAL_HEADLINE}でPersonalの全機能を試せます。` : `${reason} 会員登録すると使えます。`);
   }
 
   async function guideToPersonal(reason: string) {
@@ -2718,24 +2727,27 @@ export default function Home() {
           </p>
         </div>
 
-        {user && accessPlan === "free" && !trialModalOpen && !upsellBarDismissed && (
+        {(!user || accessPlan === "free") && !trialModalOpen && !upsellBarDismissed && (
           <div className="mt-4 rounded-3xl border-2 border-blue-500 bg-gradient-to-r from-blue-50 to-white p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-black text-rose-500">
-                  {trialOffer === "first" && offerText ? `初回限定・${offerText.badge}` : "Personalで印刷回数を気にせず使う"}
+                  {trialOffer === "first" ? "初回限定" : "Personalで印刷回数を気にせず使う"}
                 </p>
-                <h3 className="mt-1 text-base font-black text-slate-950 sm:text-lg">
-                  {offerText ? `Personalは${offerText.price}` : "Personalで印刷回数無制限"}
+                <h3 className="mt-1 text-lg font-black text-slate-950 sm:text-2xl">
+                  {trialOffer === "first" ? <><span className="text-blue-600">{TRIAL_HEADLINE}</span>でPersonalを試せます</> : `Personalは${offerText.price}`}
                 </h3>
                 <p className="mt-1 text-xs font-bold leading-6 text-slate-600 sm:text-sm">
-                  {`アカウント作成は無料ですが印刷は1ページ50円。Personalは印刷回数無制限・透かしなし（1回20ページまで）。${offerText?.summary ?? ""}`}
+                  印刷回数無制限・透かしなし（1回20ページまで）。聞き流しの英語→日本語、速さ・回数の調整も全部使えます。
+                </p>
+                <p className="mt-0.5 text-[11px] font-bold leading-5 text-slate-500">
+                  {trialOffer === "first" ? TRIAL_TERMS : offerText.summary}
                 </p>
               </div>
               <div className="flex flex-none gap-2">
                 <button
                   type="button"
-                  onClick={() => startCheckout("personal")}
+                  onClick={() => (user ? startCheckout("personal") : openTrialSignup())}
                   className="rounded-2xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700"
                 >
                   {offerText?.cta ?? "Personalを始める"}
@@ -2791,7 +2803,7 @@ export default function Home() {
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3 sm:p-5">
               <div className="min-w-0">
-                <h3 className="text-sm font-black text-slate-950 sm:text-lg">無料の会員登録で全機能へ</h3>
+                <h3 className="text-sm font-black text-slate-950 sm:text-lg">{trialOffer === "first" ? TRIAL_CTA : "会員登録で全機能へ"}</h3>
                 <p className="mt-0.5 text-[11px] font-bold text-slate-500 sm:text-xs">設定とプレビューは登録前でも使えます。</p>
               </div>
               <span className="shrink-0 rounded-xl bg-blue-600 px-3 py-2 text-xs font-black text-white sm:px-4 sm:text-sm">
@@ -2801,10 +2813,10 @@ export default function Home() {
             <div className="fixed inset-0 z-[80] bg-black/50" onClick={() => setAuthPanelOpen(false)} aria-hidden />
             <div role="dialog" aria-modal="true" aria-label="会員登録・ログイン" className="fixed inset-x-3 top-[max(1rem,env(safe-area-inset-top))] z-[81] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border bg-white p-5 shadow-2xl sm:inset-x-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2 sm:top-16">
             <button type="button" onClick={() => setAuthPanelOpen(false)} aria-label="閉じる" className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border bg-white text-lg font-black text-slate-500">×</button>
-            <p className="text-xs font-black text-blue-700">無料でアカウント作成</p>
-            <h3 className="mt-1 text-2xl font-black text-slate-950">作成したプリントを続ける</h3>
+            <p className="text-xs font-black text-blue-700">会員登録</p>
+            <h3 className="mt-1 text-2xl font-black text-slate-950">{trialOffer === "first" ? <>Personalを<span className="text-blue-600">{TRIAL_HEADLINE}</span>で試す</> : "作成したプリントを続ける"}</h3>
             <p className="mt-2 text-sm font-bold leading-6 text-slate-600">
-              聞き流し・四択は無料会員登録で全語を学習できます。詳細設定と印刷をよく使う方にはPersonalがおすすめです。
+              印刷・聞き流し・単語チェックを全設定で使えます。プランはあとから変えられます。
             </p>
             <p className="mt-2 text-xs text-slate-400">
               新規登録後は確認メールが届きます。メール内のリンクを開くと、このサイトに戻って認証が完了します。
@@ -3053,9 +3065,9 @@ export default function Home() {
             ) : null}
 
             <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4">
-              <NumberInput label="開始" value={startNo} onChange={setStartNo} locked={numbersLocked} onLockedClick={() => guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。")} />
-              <NumberInput label="終了" value={endNo} onChange={setEndNo} locked={numbersLocked} onLockedClick={() => guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。")} />
-              <NumberInput label="問題数" value={count} onChange={setCount} locked={numbersLocked} onLockedClick={() => guideToRegister("開始・終了・問題数を自由に変えるには無料会員登録が必要です。")} />
+              <NumberInput label="開始" value={startNo} onChange={setStartNo} locked={numbersLocked} onLockedClick={() => guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。")} />
+              <NumberInput label="終了" value={endNo} onChange={setEndNo} locked={numbersLocked} onLockedClick={() => guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。")} />
+              <NumberInput label="問題数" value={count} onChange={setCount} locked={numbersLocked} onLockedClick={() => guideToRegister("開始・終了・問題数を自由に変えるには会員登録が必要です。")} />
             </div>
             <PrintPageCount pages={outputPageCount} />
             <p className="mt-2 text-xs font-bold leading-5 text-slate-500">
@@ -3064,7 +3076,7 @@ export default function Home() {
             {numbersLocked ? (
               <button
                 type="button"
-                onClick={() => guideToRegister("無料会員登録をすると、問題・解答プリントなど色々なテスト形式や、自由な範囲・問題数で作れます。")}
+                onClick={() => guideToRegister("会員登録をすると、問題・解答プリントなど色々なテスト形式や、自由な範囲・問題数で作れます。")}
                 className="mt-2 flex w-full items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-xs font-bold text-amber-800"
               >
                 🔒 印刷には会員登録が必要です。登録すると問題／解答など色々な形式と、自由な番号で作れます。
@@ -3074,7 +3086,7 @@ export default function Home() {
 
             <label className="mt-4 block text-sm font-bold">
               出力形式
-              {controlsLocked ? <span className="ml-1 text-[11px] font-black text-amber-600">🔒 無料登録で変更</span> : null}
+              {controlsLocked ? <span className="ml-1 text-[11px] font-black text-amber-600">🔒 登録で変更</span> : null}
             </label>
             <select
               value={type}
@@ -3082,7 +3094,7 @@ export default function Home() {
                 if (controlsLocked) return;
                 setType(event.target.value as PdfType);
               }}
-              onMouseDown={controlsLocked ? (event) => { event.preventDefault(); guideToRegister("出力形式（一覧・問題・解答）の切り替えには無料会員登録が必要です。"); } : undefined}
+              onMouseDown={controlsLocked ? (event) => { event.preventDefault(); guideToRegister("出力形式（一覧・問題・解答）の切り替えには会員登録が必要です。"); } : undefined}
               className={`mt-1 w-full rounded-xl border px-3 py-2 ${controlsLocked ? "cursor-pointer border-amber-200 bg-amber-50 text-slate-400" : ""}`}
             >
               <option value="list">一覧PDF</option>
@@ -3092,7 +3104,7 @@ export default function Home() {
 
             <label className="mt-4 block text-sm font-bold">
               出題方向
-              {controlsLocked ? <span className="ml-1 text-[11px] font-black text-amber-600">🔒 無料登録で変更</span> : null}
+              {controlsLocked ? <span className="ml-1 text-[11px] font-black text-amber-600">🔒 登録で変更</span> : null}
             </label>
             <select
               value={direction}
@@ -3100,7 +3112,7 @@ export default function Home() {
                 if (controlsLocked) return;
                 setDirection(event.target.value as Direction);
               }}
-              onMouseDown={controlsLocked ? (event) => { event.preventDefault(); guideToRegister("出題方向（英→日・日→英・スペル）の切り替えには無料会員登録が必要です。"); } : undefined}
+              onMouseDown={controlsLocked ? (event) => { event.preventDefault(); guideToRegister("出題方向（英→日・日→英・スペル）の切り替えには会員登録が必要です。"); } : undefined}
               className={`mt-1 w-full rounded-xl border px-3 py-2 ${controlsLocked ? "cursor-pointer border-amber-200 bg-amber-50 text-slate-400" : ""}`}
             >
               <option value="en-ja">英語 → 日本語（意味を空欄）</option>
@@ -3946,7 +3958,7 @@ export default function Home() {
         );
       })()}
 
-      <HomePlanSection plan={accessPlan} introEligible={trialOffer === "first"} loggedIn={Boolean(user)} />
+      <HomePlanSection plan={accessPlan} introEligible={trialOffer === "first"} loggedIn={Boolean(user)} onTrial={() => (user ? startCheckout("personal") : openTrialSignup())} />
 
       <PrintGateModal
         open={printGateOpen}
@@ -4098,9 +4110,7 @@ export default function Home() {
               {trialOffer === "first" && offerText ? `初回1回限定・${offerText.badge}` : "Personalプラン"}
             </p>
             <h3 className="mt-2 text-center text-2xl font-black leading-tight text-slate-950">
-              Personalプランの登録を
-              <br />
-              完了しましょう
+              {trialOffer === "first" ? <>{TRIAL_HEADLINE}で<br />Personalを試しましょう</> : <>Personalプランの登録を<br />完了しましょう</>}
             </h3>
             <div className="mt-5 rounded-2xl border-2 border-blue-200 bg-blue-50 p-4 text-center">
               <p className="text-3xl font-black text-slate-950">{offerText?.price ?? "料金を読み込み中…"}</p>

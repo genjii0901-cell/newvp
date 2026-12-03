@@ -6,12 +6,14 @@ import {
   PERSONAL_ANNUAL_JPY,
   PERSONAL_ANNUAL_MONTHLY_DISPLAY_JPY,
   PERSONAL_INTRO_DAYS,
-  PERSONAL_INTRO_JPY,
   PERSONAL_MONTHLY_JPY,
   PRINT_PAGE_JPY,
   TEACHER_ANNUAL_JPY,
   TEACHER_ANNUAL_MONTHLY_DISPLAY_JPY,
   TEACHER_MONTHLY_JPY,
+  TRIAL_CTA,
+  TRIAL_HEADLINE,
+  TRIAL_TERMS,
 } from "@/lib/personal-pricing";
 import AutoRenewText from "@/components/auto-renew-text";
 
@@ -21,8 +23,10 @@ const yen = (value: number) => `¥${value.toLocaleString("ja-JP")}`;
 
 // 機能の比較表（無料会員 / Personal / Teacher）。true=使える、false=使えない、文字列=条件つき。
 const FEATURE_ROWS: Array<[string, boolean | string, boolean | string, boolean | string]> = [
-  ["聞き流し・四択（全語）", true, true, true],
-  ["聞き流しの詳細設定（画面なし・ランダム・ループ・回数と間隔）", false, true, true],
+  ["聞き流し（英語だけ）・四択（全語）", true, true, true],
+  ["聞き流しの英語→日本語・日本語→英語", false, true, true],
+  ["聞き流しの速さ・読み上げ回数・間隔の調整", false, true, true],
+  ["聞き流しの詳細設定（画面なし・ランダム・ループ）", false, true, true],
   ["単語チェックの詳細設定（日→英・制限時間・★だけ出題・自動発音）", false, true, true],
   ["忘却曲線に合わせた「今日の復習」", false, true, true],
   ["自作単語帳の保存・PDF生成履歴", false, true, true],
@@ -42,7 +46,7 @@ function CurrentBadge() {
   return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-700">利用中</span>;
 }
 
-export default function HomePlanSection({ plan, introEligible, loggedIn = false }: { plan: Plan; introEligible: boolean; loggedIn?: boolean }) {
+export default function HomePlanSection({ plan, introEligible, loggedIn = false, onTrial }: { plan: Plan; introEligible: boolean; loggedIn?: boolean; onTrial?: () => void }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsRef = useRef<HTMLDivElement>(null);
   const openDetails = () => {
@@ -65,9 +69,9 @@ export default function HomePlanSection({ plan, introEligible, loggedIn = false 
             </div>
             {introEligible ? (
               <>
-                <p className="mt-1 text-xs font-bold text-slate-500">{PERSONAL_INTRO_DAYS}日間アクセス</p>
-                <p className="text-2xl font-black text-blue-600">{yen(PERSONAL_INTRO_JPY)}</p>
-                <p className="text-xs font-bold text-slate-600">以降 月{yen(PERSONAL_MONTHLY_JPY)}</p>
+                <p className="mt-1 text-xs font-bold text-rose-500">初回限定</p>
+                <p className="text-2xl font-black text-blue-600">{TRIAL_HEADLINE}</p>
+                <p className="text-xs font-bold text-slate-600">{PERSONAL_INTRO_DAYS + 1}日目から月{yen(PERSONAL_MONTHLY_JPY)}</p>
               </>
             ) : (
               <p className="mt-1 text-2xl font-black text-blue-600">{yen(PERSONAL_MONTHLY_JPY)}<span className="text-sm">/月</span></p>
@@ -75,9 +79,18 @@ export default function HomePlanSection({ plan, introEligible, loggedIn = false 
             <p className="mt-1 text-xs font-bold text-slate-500">年間なら月{yen(PERSONAL_ANNUAL_MONTHLY_DISPLAY_JPY)}（年{yen(PERSONAL_ANNUAL_JPY)}）</p>
             <ul className="mt-2 space-y-1 text-xs font-bold text-slate-700">
               <li>・透かしなしで印刷（1回20ページまで）</li>
-              <li>・聞き流し・単語チェックの全機能</li>
+              <li>・聞き流しの英語→日本語、速さ・回数の調整</li>
+              <li>・単語チェックの全機能</li>
               <li>・忘却曲線で復習を自動管理{plan === "free" ? " 🔒" : ""}</li>
             </ul>
+            {plan === "free" && onTrial ? (
+              <>
+                <button type="button" onClick={onTrial} className="mt-3 w-full rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-black text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700">
+                  {introEligible ? TRIAL_CTA : "Personalを始める"}
+                </button>
+                {introEligible ? <p className="mt-1 text-[11px] font-bold leading-4 text-slate-500">{TRIAL_TERMS}</p> : null}
+              </>
+            ) : null}
             <button type="button" onClick={openDetails} className="mt-2 py-1 text-xs font-black text-blue-700 underline">Personalの機能を詳しく見る</button>
           </article>
 
@@ -103,7 +116,7 @@ export default function HomePlanSection({ plan, introEligible, loggedIn = false 
             <p className="mt-1 text-2xl font-black">{yen(PRINT_PAGE_JPY)}<span className="text-sm">/ページ</span></p>
             <p className="text-xs font-bold text-slate-500">印刷するとき<AutoRenewText text="都度お支払い" /></p>
             <ul className="mt-2 space-y-1 text-xs font-bold text-slate-700">
-              <li>・聞き流し・四択は語数制限なし</li>
+              <li>・聞き流し（英語だけ）・四択は語数制限なし</li>
               <li>・月額料金はかかりません</li>
             </ul>
           </article>

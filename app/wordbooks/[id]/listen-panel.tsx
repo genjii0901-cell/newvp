@@ -43,16 +43,15 @@ const DEFAULTS: Settings = {
 function clampForFree(s: Settings): Settings {
   return {
     ...DEFAULTS,
-    order: s.order === "en-only" ? DEFAULTS.order : s.order,
+    // 無料会員は「英語だけ」・標準の速さ・1回・標準の間隔で固定。
+    order: "en-only",
     jaShow: s.jaShow === "always" || s.jaShow === "after-prompt" ? s.jaShow : DEFAULTS.jaShow,
-    speed: s.speed,
-    gapMs: s.gapMs,
   };
 }
 
 const PRESETS: Array<{ id: string; label: string; help: string; locked?: boolean; apply: Partial<Settings> }> = [
   { id: "standard", label: "標準", help: "英語→日本語", apply: { ...DEFAULTS } },
-  { id: "slow", label: "ゆっくり", help: "0.8倍・間長め", apply: { ...DEFAULTS, speed: 0.8, gapMs: 1600 } },
+  { id: "slow", label: "ゆっくり", help: "0.8倍・間長め", locked: true, apply: { ...DEFAULTS, speed: 0.8, gapMs: 1600 } },
   { id: "fast", label: "速習", help: "1.25倍・間短め", locked: true, apply: { ...DEFAULTS, speed: 1.25, gapMs: 300, innerGapMs: 200, jaShow: "with-audio" } },
   { id: "ear", label: "耳だけ", help: "画面なし・2回", locked: true, apply: { ...DEFAULTS, screen: "audio-only", repeat: 2, gapMs: 1000, loop: true } },
 ];
@@ -418,7 +417,7 @@ export default function ListenPanel({
           </div>
         </div>
 
-        {!isPaid ? <p className="px-1 text-xs font-bold leading-5 text-slate-500">無料会員でも、選んだ範囲の全語を再生できます。Personalでは詳細設定も使えます。</p> : null}
+        {!isPaid ? <p className="px-1 text-xs font-bold leading-5 text-slate-500">無料会員は「英語だけ」を標準の速さで再生できます。英語→日本語・速さ・回数などの設定はPersonalで使えます。</p> : null}
 
         <div className="max-h-52 overflow-auto rounded-2xl border bg-white sm:max-h-72">
           {playlist.map((item, i) => (
@@ -462,7 +461,7 @@ export default function ListenPanel({
                   {preset.label}
                   {preset.locked && !isPaid ? " 🔒" : ""}
                 </span>
-                <span className="block text-[11px] font-bold text-slate-400">{preset.help}</span>
+                <span className="block text-[11px] font-bold text-slate-400">{preset.id === "standard" && !isPaid ? "英語だけ・1倍" : preset.help}</span>
               </button>
             ))}
           </div>
@@ -475,9 +474,9 @@ export default function ListenPanel({
               onChange={(order) => update({ order })}
               onLocked={onLocked}
               options={[
-                { value: "en-ja", label: "英語→日本語" },
-                { value: "ja-en", label: "日本語→英語" },
-                { value: "en-only", label: "英語だけ", locked: !isPaid },
+                { value: "en-ja", label: "英語→日本語", locked: !isPaid },
+                { value: "ja-en", label: "日本語→英語", locked: !isPaid },
+                { value: "en-only", label: "英語だけ" },
               ]}
             />
           </Field>
@@ -518,8 +517,8 @@ export default function ListenPanel({
         </Section>
 
         <Section key={`c${epoch}`} open={openAll} title="速さ・間隔" summary={summary.speed}>
-          <Field label="読み上げ速度">
-            <Slider value={settings.speed} min={0.5} max={2} step={0.05} unit="倍" onChange={(speed) => update({ speed })} left="0.5倍 ゆっくり" right="2倍 はやい" />
+          <Field label="読み上げ速度" locked={!isPaid}>
+            <Slider value={settings.speed} min={0.5} max={2} step={0.05} unit="倍" onChange={(speed) => update({ speed })} left="0.5倍 ゆっくり" right="2倍 はやい" locked={!isPaid} onLocked={onLocked} />
           </Field>
           <Field label="単語と単語の間" locked={!isPaid}>
             <Slider value={settings.gapMs} min={0} max={10000} step={100} scale={1000} unit="秒" onChange={(gapMs) => update({ gapMs })} left="間なし" right="10秒" locked={!isPaid} onLocked={onLocked} />

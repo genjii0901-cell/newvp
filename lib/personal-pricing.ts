@@ -93,6 +93,14 @@ export const TEACHER_ANNUAL_MONTHLY_DISPLAY_JPY = 2_080;
 
 const yen = (value: number) => value.toLocaleString("ja-JP");
 
+// 無料体験の呼び方（体験期間の料金が0円以外に設定されたら「無料」と書かない）。
+export const TRIAL_IS_FREE = PERSONAL_INTRO_JPY === 0;
+export const TRIAL_HEADLINE = TRIAL_IS_FREE
+  ? `${PERSONAL_INTRO_DAYS}日間無料`
+  : `${PERSONAL_INTRO_DAYS}日間${PERSONAL_INTRO_JPY}円`;
+export const TRIAL_CTA = `${TRIAL_HEADLINE}でPersonalを試す`;
+export const TRIAL_TERMS = `${PERSONAL_INTRO_DAYS + 1}日目から月${yen(PERSONAL_MONTHLY_JPY)}円（税込・自動更新）。期間中に解約すれば${TRIAL_IS_FREE ? "0円" : `${PERSONAL_INTRO_JPY}円のみ`}です。`;
+
 // 画面に出す Personal の文言。introEligible＝初回特典（7日間アクセス）を使えるか。
 export function personalOfferText(introEligible: boolean) {
   const monthly = `月${yen(PERSONAL_MONTHLY_JPY)}円`;
@@ -107,11 +115,11 @@ export function personalOfferText(introEligible: boolean) {
     };
   }
   return {
-    badge: `${PERSONAL_INTRO_DAYS}日間アクセス`,
-    price: `${PERSONAL_INTRO_DAYS}日間アクセス ¥${yen(PERSONAL_INTRO_JPY)}`,
-    after: `以降 ${monthly}（自動更新）`,
-    summary: `最初の${PERSONAL_INTRO_DAYS}日間アクセスは${PERSONAL_INTRO_JPY}円、以降は${monthly}（税込）で自動更新します。`,
-    cta: `${PERSONAL_INTRO_DAYS}日間${PERSONAL_INTRO_JPY}円で始める`,
+    badge: TRIAL_HEADLINE,
+    price: TRIAL_HEADLINE,
+    after: `${PERSONAL_INTRO_DAYS + 1}日目から${monthly}（自動更新）`,
+    summary: `最初の${PERSONAL_INTRO_DAYS}日間は${PERSONAL_INTRO_JPY === 0 ? "無料" : `${PERSONAL_INTRO_JPY}円`}、${PERSONAL_INTRO_DAYS + 1}日目から${monthly}（税込）で自動更新します。期間中に解約すれば${PERSONAL_INTRO_JPY === 0 ? "0円" : `${PERSONAL_INTRO_JPY}円のみ`}です。`,
+    cta: TRIAL_CTA,
     payNote: `申込時は${PERSONAL_INTRO_JPY}円です。${PERSONAL_INTRO_DAYS}日間の終了後は${monthly}（税込）で自動更新します。初回期間中に解約すると、その時点でPersonalは終了します。`,
   };
 }
@@ -120,7 +128,7 @@ export const PERSONAL_FEATURES = [
   "印刷回数は無制限（1回20ページまで）",
   "透かしなし・記入名を設定可能",
   "マイ単語帳とPDF生成履歴の保存",
-  "聞き流しの全設定（表示切替・画面なし・ランダム・ループ・回数と間隔）",
+  "聞き流しの全設定（英語→日本語・日本語→英語、速さ・回数・間隔、画面なし・ランダム・ループ）",
   "単語チェックの全設定（日→英・制限時間・★だけ出題・自動発音）",
   "忘却曲線に合わせた復習",
   "みんなの単語帳をまとめて利用可能",

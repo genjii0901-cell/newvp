@@ -59,7 +59,7 @@ export default function OverlapPageClient() {
 
   async function saveWords(words: Word[], title: string, description: string) {
     if (!supabase || !userId) {
-      setMessage("マイ単語帳への保存には無料会員登録が必要です。");
+      setMessage("マイ単語帳への保存には会員登録が必要です。");
       return;
     }
     if (plan === "free") {
